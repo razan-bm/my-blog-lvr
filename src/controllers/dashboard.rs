@@ -8,6 +8,7 @@ use loco_rs::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::{
+    data::settings::Settings,
     dtos::uploads::UploadDto,
     models::{
         posts::{self, PostParams},
@@ -183,6 +184,10 @@ async fn render_editor(
         .iter()
         .map(UploadDto::from)
         .collect();
+    let preview_url = match post {
+        Some(p) => Settings::from_context(ctx)?.preview_url(&p.pid),
+        None => None,
+    };
     let page = format::render().status(status).view(
         v,
         "dashboard/posts/form.html",
@@ -194,6 +199,7 @@ async fn render_editor(
             "errors": errors,
             "post": post.map(PostMeta::from),
             "images": images,
+            "preview_url": preview_url,
         }),
     )?;
     Ok((session, page).into_response())

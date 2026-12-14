@@ -84,6 +84,10 @@ async fn write_and_publish_a_post_through_the_dashboard() {
         );
         assert!(page.contains("value=\"from-the-dashboard\""));
         assert!(page.contains("Rust, htmx") || page.contains("htmx, Rust"));
+        let pid = edit
+            .trim_start_matches("/admin/posts/")
+            .trim_end_matches("/edit");
+        assert!(page.contains(&format!("href=\"http://localhost:4321/preview/{pid}/\"")));
         assert!(
             !request.get(&edit).await.text().contains("Draft created."),
             "flash shows once"

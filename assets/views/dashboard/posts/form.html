@@ -64,6 +64,10 @@
       <dt>First published</dt><dd>{{ post.published_at | default(value="never") }}</dd>
       <dt>Last saved</dt><dd>{{ post.updated_at }}</dd>
     </dl>
+    {% if preview_url %}
+    <a class="button preview-link" href="{{ preview_url }}" target="_blank" rel="noopener">Preview</a>
+    <p class="hint">Opens the site as it would look, using the last saved version.</p>
+    {% endif %}
     {% if post.status == "draft" %}
     <form method="post" action="/admin/posts/{{ post.pid }}/publish" data-needs-saved>
       <button type="submit" class="primary">Publish</button>

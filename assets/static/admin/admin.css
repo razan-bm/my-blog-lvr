@@ -64,6 +64,7 @@ table.posts { width: 100%; border-collapse: collapse; background: var(--card); b
 .side dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; font-size: .9rem; }
 .side dt { color: var(--muted); } .side dd { margin: 0; }
 .side form { margin-top: .75rem; } .side button { width: 100%; }
+.side .preview-link { display: block; text-align: center; margin-top: .75rem; text-decoration: none; }
 .cover-preview { max-width: 240px; margin-top: .5rem; border-radius: 6px; border: 1px solid var(--line); }
 .EasyMDEContainer .editor-toolbar button { width: auto; padding: 0 .5rem; font-weight: 600; }
 

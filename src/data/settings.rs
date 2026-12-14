@@ -25,4 +25,11 @@ impl Settings {
     pub fn preview_token(&self) -> Option<&str> {
         self.preview_token.as_deref().filter(|t| !t.is_empty())
     }
+
+    /// The Astro dev server's preview page for a post; `None` unless preview is fully configured.
+    pub fn preview_url(&self, pid: &Uuid) -> Option<String> {
+        self.preview_token()?;
+        let site = self.site_url.as_deref().filter(|u| !u.is_empty())?;
+        Some(format!("{}/preview/{pid}/", site.trim_end_matches('/')))
+    }
 }
