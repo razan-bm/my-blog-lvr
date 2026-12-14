@@ -1,0 +1,83 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}{% if post %}Edit: {{ form.title }}{% else %}New post{% endif %}{% endblock title %}
+{% block content %}
+<div class="page-head">
+  <h1>{% if post %}Edit post{% else %}New post{% endif %}</h1>
+  {% if post %}<span class="badge {{ post.status }}">{{ post.status }}</span>{% endif %}
+</div>
+
+{% if errors %}<p class="error" role="alert">Please fix the highlighted fields.</p>{% endif %}
+
+<div class="editor-grid">
+  <form id="post-form" method="post" action="{% if post %}/admin/posts/{{ post.pid }}{% else %}/admin/posts{% endif %}" data-dirty-guard>
+    <label>Title
+      <input name="title" value="{{ form.title }}" required maxlength="200" {% if errors.title %}aria-invalid="true"{% endif %}>
+    </label>
+    {% if errors.title %}<p class="field-error">{{ errors.title }}</p>{% endif %}
+
+    <label>Slug
+      {% if post and post.slug_locked %}
+      <input value="{{ form.slug }}" disabled>
+      <span class="hint">Locked: this post has been published, and changing the URL would break links.</span>
+      {% else %}
+      <input name="slug" value="{{ form.slug }}" placeholder="Leave empty to make one from the title" pattern="[a-z0-9]+(-[a-z0-9]+)*" {% if errors.slug %}aria-invalid="true"{% endif %}>
+      <span class="hint">Lowercase letters, digits and hyphens. It becomes the post's URL.</span>
+      {% endif %}
+    </label>
+    {% if errors.slug %}<p class="field-error">{{ errors.slug }}</p>{% endif %}
+
+    <label>Excerpt
+      <textarea name="excerpt" rows="2" placeholder="One or two sentences for post lists and link previews">{{ form.excerpt }}</textarea>
+    </label>
+
+    <label for="body_md">Body (Markdown)</label>
+    <textarea id="body_md" name="body_md" rows="18" data-markdown>{{ form.body_md }}</textarea>
+    <p class="hint">Use the 🖼 button in the toolbar to upload an image and insert it.</p>
+
+    <label>Tags
+      <input name="tags" value="{{ form.tags }}" placeholder="rust, web, notes">
+      <span class="hint">Comma-separated. New tags are created automatically.</span>
+    </label>
+
+    <label>Cover image
+      <select name="cover" {% if errors.cover %}aria-invalid="true"{% endif %}>
+        <option value="">No cover</option>
+        {% for img in images %}
+        <option value="{{ img.pid }}" data-url="{{ img.url }}" {% if img.pid == form.cover %}selected{% endif %}>{{ img.filename }}{% if img.alt %} ({{ img.alt }}){% endif %}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% if errors.cover %}<p class="field-error">{{ errors.cover }}</p>{% endif %}
+    <img class="cover-preview" alt="" hidden>
+
+    <div class="actions">
+      <button type="submit" class="primary">{% if post %}Save{% else %}Create draft{% endif %}</button>
+      <a href="/admin/posts">Cancel</a>
+    </div>
+  </form>
+
+  {% if post %}
+  <aside class="card side">
+    <h2>Status</h2>
+    <dl>
+      <dt>Status</dt><dd>{{ post.status }}</dd>
+      <dt>First published</dt><dd>{{ post.published_at | default(value="never") }}</dd>
+      <dt>Last saved</dt><dd>{{ post.updated_at }}</dd>
+    </dl>
+    {% if post.status == "draft" %}
+    <form method="post" action="/admin/posts/{{ post.pid }}/publish" data-needs-saved>
+      <button type="submit" class="primary">Publish</button>
+    </form>
+    {% else %}
+    <form method="post" action="/admin/posts/{{ post.pid }}/unpublish" data-needs-saved>
+      <button type="submit">Unpublish</button>
+    </form>
+    {% endif %}
+    <p class="hint">Publishing marks the post as live. The public site only changes when you rebuild and deploy it.</p>
+    <form method="post" action="/admin/posts/{{ post.pid }}/delete" hx-confirm="Delete this post for good? This can't be undone." data-needs-saved>
+      <button type="submit" class="danger">Delete post</button>
+    </form>
+  </aside>
+  {% endif %}
+</div>
+{% endblock content %}

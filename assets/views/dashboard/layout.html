@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock title %} · my-blog</title>
+  <link rel="stylesheet" href="/static/vendor/easymde.min.css">
+  <link rel="stylesheet" href="/static/admin/admin.css">
+  <script src="/static/vendor/htmx.min.js" defer></script>
+  <script src="/static/vendor/easymde.min.js" defer></script>
+  <script src="/static/admin/admin.js" defer></script>
+</head>
+<body hx-boost="true">
+  {% if user %}
+  <header class="topbar">
+    <a class="brand" href="/admin/posts">my-blog</a>
+    <nav>
+      <a href="/admin/posts" {% if nav == "posts" %}aria-current="page"{% endif %}>Posts</a>
+      <a href="/admin/uploads" {% if nav == "media" %}aria-current="page"{% endif %}>Images</a>
+    </nav>
+    <form method="post" action="/admin/logout" class="logout">
+      <span class="muted">{{ user }}</span>
+      <button type="submit" class="link">Sign out</button>
+    </form>
+  </header>
+  {% endif %}
+  <main class="container">
+    {% if flash %}<p class="flash" role="status">{{ flash }}</p>{% endif %}
+    {% block content %}{% endblock content %}
+  </main>
+</body>
+</html>

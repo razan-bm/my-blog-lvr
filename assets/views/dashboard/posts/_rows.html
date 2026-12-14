@@ -1,0 +1,17 @@
+{% for row in rows %}
+<tr>
+  <td><a href="/admin/posts/{{ row.pid }}/edit">{{ row.title }}</a><div class="muted small">/{{ row.slug }}</div></td>
+  <td><span class="badge {{ row.status }}">{{ row.status }}</span></td>
+  <td class="small">{{ row.tags | join(sep=", ") }}</td>
+  <td class="small muted">{{ row.updated_at }}</td>
+</tr>
+{% else %}
+<tr><td colspan="4" class="empty">{% if q %}No posts match “{{ q }}”.{% else %}No posts yet. <a href="/admin/posts/new">Write the first one.</a>{% endif %}</td></tr>
+{% endfor %}
+{% if total_pages > 1 %}
+<tr class="pager"><td colspan="4">
+  {% if page > 1 %}<a href="/admin/posts?page={{ page - 1 }}&status={{ status }}&q={{ q_enc }}">← Newer</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ total_pages }} · {{ total_items }} posts</span>
+  {% if page < total_pages %}<a href="/admin/posts?page={{ page + 1 }}&status={{ status }}&q={{ q_enc }}">Older →</a>{% endif %}
+</td></tr>
+{% endif %}

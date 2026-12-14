@@ -1,0 +1,59 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: my-blog-dev
+    command: cargo watch -x "loco start --server-and-worker"  # --all also needs scheduler jobs, else exits
+    ports:
+      - "127.0.0.1:5150:5150"
+    environment:
+      DATABASE_URL: postgres://loco:loco@pgsql:5432/my_blog_development
+      # Separate var: test config truncates its DB on every run
+      TEST_DATABASE_URL: postgres://loco:loco@pgsql:5432/my_blog_test
+      MAILER_HOST: mailpit
+      BINDING: 0.0.0.0
+      # Build output in a volume; on a macOS bind mount builds crawl
+      CARGO_TARGET_DIR: /target
+    volumes:
+      - .:/app
+      - cargo-registry:/usr/local/cargo/registry
+      - cargo-git:/usr/local/cargo/git
+      - target:/target
+    depends_on:
+      pgsql:
+        condition: service_healthy
+
+  pgsql:
+    image: postgres:17
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: loco
+      POSTGRES_PASSWORD: loco
+      POSTGRES_DB: my_blog_development
+    volumes:
+      - pgsql-data:/var/lib/postgresql/data
+      - ./docker/pgsql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "loco", "-d", "my_blog_development"]
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  adminer:
+    image: adminer
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: pgsql
+
+volumes:
+  pgsql-data:
+  cargo-registry:
+  cargo-git:
+  target:

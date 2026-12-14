@@ -1,0 +1,28 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Images{% endblock title %}
+{% block content %}
+<div class="page-head"><h1>Images</h1></div>
+
+<form class="card upload-form" method="post" action="/admin/uploads" enctype="multipart/form-data" hx-boost="false">
+  <label>Image <input type="file" name="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" required></label>
+  <label>Alt text <input name="alt" placeholder="Describe the image for screen readers"></label>
+  <button type="submit" class="primary">Upload</button>
+  <p class="hint">PNG, JPEG, GIF, WebP or AVIF, up to 10 MB.</p>
+</form>
+
+<ul class="gallery">
+  {% for img in images %}
+  <li class="card">
+    <img src="{{ img.url }}" alt="{{ img.alt | default(value='') }}" loading="lazy">
+    <div class="small"><strong>{{ img.filename }}</strong></div>
+    <div class="small muted">{{ img.alt | default(value="(no alt text)") }}</div>
+    <code class="small copyable" title="Click to copy">![{{ img.alt | default(value='') }}]({{ img.url }})</code>
+    <form method="post" action="/admin/uploads/{{ img.pid }}/delete" hx-confirm="Delete this image? Posts that link to it will show a broken image.">
+      <button type="submit" class="danger small">Delete</button>
+    </form>
+  </li>
+  {% else %}
+  <li class="empty">No images yet.</li>
+  {% endfor %}
+</ul>
+{% endblock content %}

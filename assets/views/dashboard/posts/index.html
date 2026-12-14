@@ -1,0 +1,27 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Posts{% endblock title %}
+{% block content %}
+<div class="page-head">
+  <h1>Posts</h1>
+  <a class="button primary" href="/admin/posts/new">New post</a>
+</div>
+
+<div class="toolbar">
+  <nav class="tabs" aria-label="Filter by status">
+    <a href="/admin/posts{% if q %}?q={{ q_enc }}{% endif %}" {% if status == "" %}aria-current="page"{% endif %}>All</a>
+    <a href="/admin/posts?status=draft{% if q %}&q={{ q_enc }}{% endif %}" {% if status == "draft" %}aria-current="page"{% endif %}>Drafts</a>
+    <a href="/admin/posts?status=published{% if q %}&q={{ q_enc }}{% endif %}" {% if status == "published" %}aria-current="page"{% endif %}>Published</a>
+  </nav>
+  <form action="/admin/posts" method="get" class="search" role="search">
+    <input type="hidden" name="status" value="{{ status }}">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search titles…" aria-label="Search titles"
+           hx-get="/admin/posts" hx-trigger="input changed delay:300ms, search"
+           hx-target="#post-rows" hx-include="closest form" hx-push-url="true">
+  </form>
+</div>
+
+<table class="posts">
+  <thead><tr><th>Title</th><th>Status</th><th>Tags</th><th>Updated</th></tr></thead>
+  <tbody id="post-rows">{% include "dashboard/posts/_rows.html" %}</tbody>
+</table>
+{% endblock content %}
