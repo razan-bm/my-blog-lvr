@@ -6,15 +6,17 @@
 - [ ] Fix whatever that turns up
 
 ## Phase 3: static site (Astro, in `site/`)
-- [ ] Home page (paginated), post pages, tag pages, RSS feed, sitemap, 404, SEO tags
-- [ ] Minimal design to start
-- [ ] Copy `storage/media/` into the site at build time
-- [ ] Preview drafts from the dashboard via Astro's dev server
-- [ ] Runs as a `site` container in `compose.yaml`
+- [x] Home page (paginated), post pages, tag pages, RSS feed, sitemap, 404, SEO tags
+- [x] Minimal design to start
+- [x] Copy `storage/media/` into the site at build time (and proxy `/media` in dev)
+- [x] Preview drafts from the dashboard via Astro's dev server
+- [x] Runs as a `site` container in `compose.yaml`
+- [ ] Look it over in a browser (with some real posts, code blocks and images) and adjust the design
+- [ ] Pick the real site name and description (`site/src/config.ts`)
 
 ## Phase 4: deploy (one command)
 - [ ] Back up the database (`pg_dump` into `backups/`, git-ignored)
-- [ ] Build the site from the public API
+- [ ] Build the site from the public API, with `SITE_URL` set to the real address
 - [ ] Refuse to deploy if the API is down, no posts were fetched, or the HTML mentions `localhost`
 - [ ] Upload to Cloudflare Pages with `wrangler` (needs your Cloudflare account and an API token in a git-ignored `.env`)
 

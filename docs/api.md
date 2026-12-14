@@ -37,6 +37,17 @@ Create and edit take:
   "cover": "<upload pid or null>", "tags": ["Rust", "Web"] }
 ```
 
+## Draft preview (shared token)
+
+Used only by the Astro dev server's preview page. The request must carry the header `x-preview-token` matching `settings.preview_token` (from `PREVIEW_TOKEN` in `compose.yaml`).
+
+| Request | Does |
+|---|---|
+| `GET /api/preview/posts` | Every post, drafts included: `pid`, `slug`, `title`, `status` |
+| `GET /api/preview/posts/{pid}` | One post, in the same shape as the public post endpoint |
+
+With no token configured these routes answer 404; with a wrong or missing token, 401.
+
 ## The rules posts follow
 
 - New posts are always **drafts**.

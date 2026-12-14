@@ -12,7 +12,10 @@
 | **htmx dashboard inside Loco** (not a React app) | A single app, all Rust, no second frontend build to maintain |
 | **Session cookie for the dashboard**, JWT for the JSON API | Sessions suit server-rendered pages; JWT suits scripts and the build |
 | **Slugs lock on first publish** | Changing a URL after sharing it breaks links |
-| **Markdown in the database, rendered by Astro** | One renderer, so the dashboard preview (via Astro, in phase 3) matches the live site exactly |
+| **Markdown in the database, rendered by Astro** | One renderer, so the dashboard preview (via Astro) matches the live site exactly |
+| **Preview through a shared token, dev server only** | Drafts are never in `/api/public/*` or in a build. The preview route is only added under `astro dev`, so it can't ship by mistake |
+| **Build fails if the API fails** | Better no deploy than a deploy with missing posts |
+| **Copy all uploads into the build** | Simple, and links never break. Draft-only images go online too, but with unguessable names |
 | **Images checked by contents** | A renamed text or SVG file can't sneak in as a "PNG" |
 | **Registration off** | One author; create the account with a task |
 
@@ -27,3 +30,9 @@
 - **Test config truncates its database every run**, so tests get their own database (`TEST_DATABASE_URL`).
 - **Tera comes without its optional filters** (no `urlencode`, for example). One unknown filter in any template stops the whole app from starting. Encode values in Rust and pass them in instead.
 - **The test client drops response cookies by default.** Tests that rely on the session changing (flash messages) call `request.save_cookies()` after `sign_in`.
+
+## Astro quirks we hit
+
+- **The dev server caches the page list** (`getStaticPaths`) until it restarts, so new or edited posts don't show in dev until `docker compose restart site`. The preview page skips this and is always fresh.
+- **A page that exports `getStaticPaths` is static even in dev**, so a dev-only on-demand page has to be added with `injectRoute` from an integration (see `devPreview` in `site/astro.config.mjs`), from a file outside `src/pages/`.
+- **`npm create astro@7` exits silently**; `npm create astro@latest` works. Astro 7 needs Node 22.23 or newer (the container uses Node 24).

@@ -52,11 +52,27 @@ Opening the folder with VS Code's "Reopen in Container" (`.devcontainer/`) runs 
 |---|---|---|
 | Public (used by the static build) | `GET /api/public/posts?tag=&page=`, `/api/public/posts/{slug}`, `/api/public/tags` | none, **published posts only** |
 | Dashboard | `/api/admin/posts[/{pid}[/publish\|/unpublish]]`, `/api/admin/tags`, `/api/admin/uploads[/{pid}]` | JWT |
+| Preview (Astro dev server only) | `GET /api/preview/posts[/{pid}]` | `x-preview-token` header = `settings.preview_token`; 404 when unset |
 | Media | `GET /media/{file}` | none |
 
 - Admin URLs use `pid` (UUID) and public ones use `slug`. Numeric ids never leave the API. Lists use the `Page<T>` envelope from `src/dtos/common.rs`.
 - **Post rules live in `src/models/posts.rs`:** new posts are drafts; a slug derived from the title gets `-2`, `-3`… if taken; `published_at` is set on the first publish only; the slug is **locked once a post has ever been published** (`published_at` is set), because changing it would break links.
 - **Uploads** (`src/models/uploads.rs`): images only, checked by magic bytes (not the client's Content-Type), 10 MB max (`limit_payload` is 12mb for the multipart overhead). Files go through `ctx.storage` (`storage:` block in config) into `./storage/media/`, which git ignores. Markdown references them as site-relative `/media/<pid>.<ext>`, so the static build must copy that folder.
+
+## Static site (`site/`)
+
+Astro 7 in the `site` container (node:24, http://localhost:4321). Details in `docs/site.md`.
+
+```bash
+docker compose run --rm -T --no-deps site npm run check   # astro check
+docker compose run --rm -T --no-deps site npm run build   # into site/dist/, needs the app running
+```
+
+- Reads only `/api/public/*` at build time (`site/src/lib/api.ts`); any API failure must fail the build.
+- `/media` is proxied to the app in dev and `storage/media/` is copied into `dist/media/` after a build (integrations in `astro.config.mjs`).
+- `/preview/[pid]/` exists only under `astro dev`: it's added with `injectRoute` (a page exporting `getStaticPaths` stays static even in dev). The dashboard's Preview button links there via `settings.site_url`.
+- The dev server caches `getStaticPaths` until restart, so published changes need `docker compose restart site`.
+- zsh globs `[slug].astro` in shell paths: quote them.
 
 ## Loco 1.4 gotchas found here
 

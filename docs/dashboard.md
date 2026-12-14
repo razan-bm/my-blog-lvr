@@ -13,6 +13,7 @@ Open http://localhost:5150/admin and sign in with your account (see [development
   - Leaving the slug empty makes one from the title. After the first publish the field is locked.
   - Mistakes show next to the field, and what you typed is kept.
 - **Publish / Unpublish / Delete** sit in the side panel. Publishing only marks the post as live: the public site changes when you rebuild and deploy it (phase 4).
+- **Preview** opens the post on the site's dev server in a new tab, drafts included, using the last saved version. It only shows when `PREVIEW_TOKEN` and `SITE_DEV_URL` (default `http://localhost:4321`) are set.
 - **Unsaved-changes guard:** if you've edited and click Publish, Delete or a link, it asks first, so edits aren't lost.
 - **Images page:** upload with alt text, browse thumbnails, click a snippet to copy its Markdown, delete.
 

@@ -5,7 +5,7 @@ Everything runs in Docker. There is **no Rust installed on the Mac itself**, so 
 ## Start and stop
 
 ```bash
-docker compose up -d          # app + Postgres + Mailpit + Adminer
+docker compose up -d          # app + site + Postgres + Mailpit + Adminer
 docker compose logs -f app    # watch the server (it rebuilds on every save)
 docker compose stop           # stop everything, keep the data
 ```
@@ -14,7 +14,8 @@ The first build after a fresh start or `cargo clean` takes **about 6 minutes**; 
 
 | Open | What |
 |---|---|
-| http://localhost:5150/admin | The dashboard (phase 2) |
+| http://localhost:5150/admin | The dashboard |
+| http://localhost:4321 | The static site's dev server (see [site.md](site.md)) |
 | http://localhost:5150/api/public/posts | Public API |
 | http://localhost:8025 | Mailpit: every email the app sends lands here |
 | http://localhost:8080 | Adminer database browser (server `pgsql`, user and password `loco`) |

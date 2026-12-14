@@ -18,7 +18,7 @@ Your Mac (Docker)                                          Cloudflare Pages
 
 - **The API is never hosted.** It's a CMS for one person, on one machine. That keeps hosting free and removes a whole class of security worries.
 - **So the site has to be built on your Mac.** Cloudflare's own Git-connected builds can't reach a local API. Deploys are always "build locally, upload `dist/`".
-- **Drafts can't leak.** The site build only uses `/api/public/*`, which returns published posts and nothing else.
+- **Drafts can't leak.** The site build only uses `/api/public/*`, which returns published posts and nothing else. Draft preview runs only on the local Astro dev server (see [site.md](site.md)).
 
 ## Inside the Loco app
 
