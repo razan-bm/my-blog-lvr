@@ -15,6 +15,8 @@ services:
       BINDING: 0.0.0.0
       # Build output in a volume; on a macOS bind mount builds crawl
       CARGO_TARGET_DIR: /target
+      # Lets the Astro dev server show drafts; dev only
+      PREVIEW_TOKEN: dev-preview-token
     volumes:
       - .:/app
       - cargo-registry:/usr/local/cargo/registry
@@ -40,6 +42,22 @@ services:
       interval: 5s
       retries: 10
 
+  site:
+    image: node:24
+    working_dir: /site
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 4321"
+    ports:
+      - "127.0.0.1:4321:4321"
+    environment:
+      API_URL: http://app:5150
+      PREVIEW_TOKEN: dev-preview-token
+    volumes:
+      - ./site:/site
+      - site-node-modules:/site/node_modules
+      - ./storage:/storage:ro
+    depends_on:
+      - app
+
   mailpit:
     image: axllent/mailpit
     ports:
@@ -57,3 +75,4 @@ volumes:
   cargo-registry:
   cargo-git:
   target:
+  site-node-modules:
