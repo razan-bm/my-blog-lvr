@@ -23,14 +23,27 @@ function copyMedia() {
   };
 }
 
+/** Draft preview for the dashboard's Preview button; never part of a build. @returns {import('astro').AstroIntegration} */
+function devPreview() {
+  return {
+    name: 'dev-preview',
+    hooks: {
+      'astro:config:setup': ({ command, injectRoute }) => {
+        if (command === 'dev') injectRoute({ pattern: '/preview/[pid]', entrypoint: './src/preview/PreviewPost.astro' });
+      },
+    },
+  };
+}
+
 // https://astro.build/config
 export default defineConfig({
   // Final address for canonical links, RSS and the sitemap; set when the Cloudflare project exists
   site: process.env.SITE_URL ?? 'https://my-blog.pages.dev',
   trailingSlash: 'always',
   integrations: [
-    sitemap({ filter: (page) => !/\/(404|preview)\b/.test(new URL(page).pathname) }),
+    sitemap({ filter: (page) => !/\/404\b/.test(new URL(page).pathname) }),
     copyMedia(),
+    devPreview(),
   ],
   vite: {
     // In dev, images come straight from the Loco app

@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import PostBody from '../components/PostBody.astro';
+import { ApiError } from '../lib/api';
+import { renderMarkdown } from '../lib/markdown';
+import { getPreviewPost } from '../lib/preview';
+
+// Injected at /preview/[pid]/ by astro.config.mjs in `astro dev` only, rendered fresh per request.
+export const prerender = false;
+
+let post;
+try {
+  post = await getPreviewPost(Astro.params.pid!);
+} catch (err) {
+  if (err instanceof ApiError && err.status === 404) return new Response('No post with that id', { status: 404 });
+  throw err;
+}
+const html = await renderMarkdown(post.body_md);
+---
+<Base title={`Preview: ${post.title}`} description={post.excerpt} noindex>
+  <p class="preview-banner">Preview{post.published_at ? '' : ' of an unpublished draft'}: this page is never deployed.</p>
+  <PostBody post={post} html={html} />
+</Base>

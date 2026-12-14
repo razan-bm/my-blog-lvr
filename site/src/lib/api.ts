@@ -29,6 +29,12 @@ interface Page<T> {
 
 export const API_URL = (process.env.API_URL ?? 'http://localhost:5150').replace(/\/$/, '');
 
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 export async function getJson<T>(path: string, headers: Record<string, string> = {}): Promise<T> {
   let res: Response;
   try {
@@ -36,7 +42,7 @@ export async function getJson<T>(path: string, headers: Record<string, string> =
   } catch (err) {
     throw new Error(`Can't reach the blog API at ${API_URL} (is the Loco app running?): ${err}`);
   }
-  if (!res.ok) throw new Error(`Blog API ${path} answered ${res.status} ${res.statusText}`);
+  if (!res.ok) throw new ApiError(`Blog API ${path} answered ${res.status} ${res.statusText}`, res.status);
   return (await res.json()) as T;
 }
 

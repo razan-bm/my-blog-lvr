@@ -51,3 +51,5 @@ h1 { font-size: 2rem; margin: 0 0 0.5rem; }
 @media (prefers-color-scheme: dark) {
   .astro-code, .astro-code span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; }
 }
+
+.preview-banner { font: 0.85rem system-ui, sans-serif; background: var(--code-bg); border-left: 3px solid var(--accent); padding: 0.5rem 0.75rem; margin: 0 0 1.5rem; }
