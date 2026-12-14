@@ -1,0 +1,25 @@
+---
+import type { PostSummary } from '../lib/api';
+import { formatDate } from '../lib/format';
+
+interface Props { posts: PostSummary[] }
+const { posts } = Astro.props;
+---
+{posts.length === 0 ? (
+  <p class="muted">No posts yet.</p>
+) : (
+  <ul class="post-list">
+    {posts.map((post) => (
+      <li>
+        <a class="post-link" href={`/posts/${post.slug}/`}>{post.title}</a>
+        <div class="meta">
+          <time datetime={post.published_at ?? undefined}>{formatDate(post.published_at)}</time>
+          {post.tags.length > 0 && (
+            <span> · {post.tags.map((t, i) => (<>{i > 0 && ', '}<a href={`/tags/${t.slug}/`}>{t.name}</a></>))}</span>
+          )}
+        </div>
+        {post.excerpt && <p class="excerpt">{post.excerpt}</p>}
+      </li>
+    ))}
+  </ul>
+)}

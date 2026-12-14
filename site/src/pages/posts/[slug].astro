@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostBody from '../../components/PostBody.astro';
+import { getAllPosts, getPost, type PostDetail } from '../../lib/api';
+import { renderMarkdown } from '../../lib/markdown';
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  return Promise.all(
+    posts.map(async ({ slug }) => {
+      const post = await getPost(slug);
+      return { params: { slug }, props: { post, html: await renderMarkdown(post.body_md) } };
+    }),
+  );
+}
+
+interface Props { post: PostDetail; html: string }
+const { post, html } = Astro.props;
+---
+<Base title={post.title} description={post.excerpt} image={post.cover?.url} type="article">
+  <PostBody post={post} html={html} />
+</Base>

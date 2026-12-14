@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getAllPosts, getTags, type PostSummary, type Tag } from '../../lib/api';
+
+export async function getStaticPaths() {
+  const [tags, posts] = await Promise.all([getTags(), getAllPosts()]);
+  return tags.map((tag) => ({
+    params: { slug: tag.slug },
+    props: { tag, posts: posts.filter((p) => p.tags.some((t) => t.slug === tag.slug)) },
+  }));
+}
+
+interface Props { tag: Tag; posts: PostSummary[] }
+const { tag, posts } = Astro.props;
+---
+<Base title={`Posts tagged “${tag.name}”`}>
+  <h1>Tagged “{tag.name}”</h1>
+  <PostList posts={posts} />
+</Base>

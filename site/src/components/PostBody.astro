@@ -1,0 +1,20 @@
+---
+import type { PostDetail } from '../lib/api';
+import { formatDate } from '../lib/format';
+
+interface Props { post: PostDetail; html: string }
+const { post, html } = Astro.props;
+---
+<article class="post">
+  <header>
+    <h1>{post.title}</h1>
+    <div class="meta">
+      {post.published_at ? <time datetime={post.published_at}>{formatDate(post.published_at)}</time> : <span>Not published</span>}
+      {post.tags.length > 0 && (
+        <span> · {post.tags.map((t, i) => (<>{i > 0 && ', '}<a href={`/tags/${t.slug}/`}>{t.name}</a></>))}</span>
+      )}
+    </div>
+  </header>
+  {post.cover && <img class="cover" src={post.cover.url} alt={post.cover.alt ?? ''} />}
+  <div class="prose" set:html={html} />
+</article>

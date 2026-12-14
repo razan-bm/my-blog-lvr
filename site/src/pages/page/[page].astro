@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import Pager from '../../components/Pager.astro';
+import PostList from '../../components/PostList.astro';
+import { POSTS_PER_PAGE } from '../../config';
+import { getAllPosts, type PostSummary } from '../../lib/api';
+
+// Page 1 is the home page; this covers /page/2/ onwards.
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => {
+    const page = i + 2;
+    return {
+      params: { page: String(page) },
+      props: { posts: posts.slice((page - 1) * POSTS_PER_PAGE, page * POSTS_PER_PAGE), page, totalPages },
+    };
+  });
+}
+
+interface Props { posts: PostSummary[]; page: number; totalPages: number }
+const { posts, page, totalPages } = Astro.props;
+---
+<Base title={`Page ${page}`}>
+  <PostList posts={posts} />
+  <Pager page={page} totalPages={totalPages} />
+</Base>

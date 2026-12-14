@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getTags } from '../../lib/api';
+
+const tags = await getTags();
+---
+<Base title="Tags">
+  <h1>Tags</h1>
+  {tags.length === 0 ? (
+    <p class="muted">No tags yet.</p>
+  ) : (
+    <ul class="tag-list">
+      {tags.map((t) => (
+        <li><a href={`/tags/${t.slug}/`}>{t.name}</a> <span class="muted">({t.post_count})</span></li>
+      ))}
+    </ul>
+  )}
+</Base>
