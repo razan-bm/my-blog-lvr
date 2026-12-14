@@ -126,3 +126,5 @@ storage:
 
 settings:
   allow_registration: true
+  preview_token: test-preview-token
+  site_url: http://localhost:4321

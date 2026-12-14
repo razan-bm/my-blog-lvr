@@ -152,3 +152,6 @@ storage:
 settings:
   # Local-only CMS: create your account with `cargo loco task user_create`.
   allow_registration: false
+  # Lets the Astro dev server fetch drafts (/api/preview/*). Dev only: never set it for a build.
+  preview_token: <%= get_env(name="PREVIEW_TOKEN", default="") %>
+  site_url: <%= get_env(name="SITE_DEV_URL", default="http://localhost:4321") %>

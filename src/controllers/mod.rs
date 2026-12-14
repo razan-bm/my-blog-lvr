@@ -11,3 +11,5 @@ pub mod uploads;
 pub mod admin_session;
 
 pub mod dashboard;
+
+pub mod preview;

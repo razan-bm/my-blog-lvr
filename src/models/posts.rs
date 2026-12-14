@@ -177,6 +177,17 @@ impl Model {
             .ok_or(ModelError::EntityNotFound)
     }
 
+    /// Every post, drafts included, most recently edited first (for draft preview).
+    ///
+    /// # Errors
+    /// On a database error.
+    pub async fn all_for_preview(db: &DatabaseConnection) -> ModelResult<Vec<Self>> {
+        Ok(posts::Entity::find()
+            .order_by_desc(Column::UpdatedAt)
+            .all(db)
+            .await?)
+    }
+
     /// Published posts, newest first; optionally only those tagged `tag` (a tag slug).
     ///
     /// # Errors

@@ -54,6 +54,7 @@ impl Hooks for App {
 
     fn routes(_ctx: &AppContext) -> AppRoutes {
         AppRoutes::with_default_routes() // controller routes below
+            .add_route(controllers::preview::routes())
             .add_route(controllers::dashboard::routes())
             .add_route(controllers::admin_session::routes())
             .add_route(controllers::uploads::routes())
